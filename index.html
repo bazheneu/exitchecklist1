@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чек-лист «Индикаторы риска увольнения сотрудника»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #B4BCFB;
+    --accent-strong: #8f99ee;
+    --accent-soft: rgba(180, 188, 251, .28);
+    --text: #1d1f2b;
+    --muted: #5d6075;
+    --line: rgba(29, 31, 43, .14);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  body { font-family: 'Roboto', Arial, sans-serif; color: var(--text); font-size: 16px; line-height: 1.5; }
+
+  .wrap { container-type: inline-size; width: 100%; padding: 16px; }
+  h1 { font-size: 26px; line-height: 1.25; font-weight: 700; margin: 0 0 12px; }
+  .intro p { margin: 0 0 8px; color: var(--muted); }
+  .intro b { color: var(--text); font-weight: 500; }
+
+  .toolbar { display: flex; justify-content: flex-end; margin: 12px 0 16px; }
+  .btn {
+    font-family: inherit; font-size: 16px; font-weight: 500; cursor: pointer;
+    padding: 12px 24px; border-radius: 10px; border: 2px solid var(--accent);
+    color: var(--text); background: var(--accent); transition: background .15s, box-shadow .15s;
+  }
+  .btn:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+  .btn:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  .btn.ghost { background: transparent; }
+  .btn.ghost:hover { background: var(--accent-soft); border-color: var(--accent-strong); }
+  .btn[disabled] { opacity: .6; cursor: progress; }
+
+  .name-field { margin-bottom: 20px; }
+  .name-field label { display: block; font-weight: 500; margin-bottom: 6px; }
+  .name-field input {
+    width: 100%; font-family: inherit; font-size: 16px; color: var(--text);
+    padding: 12px 14px; border: 2px solid var(--line); border-radius: 10px; background: transparent;
+  }
+  .name-field input:focus { outline: none; border-color: var(--accent-strong); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .name-print { display: none; font-size: 18px; font-weight: 500; padding: 4px 0 8px; border-bottom: 2px solid var(--accent); }
+
+  .grid-head, .row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 150px); gap: 0 12px; }
+  .grid-head { padding: 0 16px 8px; font-weight: 500; font-size: 14px; color: var(--muted); }
+  .grid-head span { text-align: center; align-self: end; }
+  .row { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; align-items: start; transition: background .15s, border-color .15s; }
+  .row.flag { background: var(--accent-soft); border-color: var(--accent); }
+
+  .ind h2 { font-size: 17px; line-height: 1.35; font-weight: 700; margin: 0 0 6px; }
+  .ind .lead { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+  .ind ul { margin: 0; padding: 0; list-style: none; }
+  .ind li { position: relative; padding-left: 18px; margin-bottom: 5px; font-size: 15px; }
+  .ind li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-strong); }
+
+  .cell { display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; padding: 6px 0; user-select: none; }
+  .cell input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .box {
+    flex: none; width: 28px; height: 28px; border: 2px solid var(--accent-strong); border-radius: 8px;
+    background: transparent; display: grid; place-items: center; transition: background .12s;
+  }
+  .box::after {
+    content: ""; width: 7px; height: 13px; border: solid var(--text); border-width: 0 3px 3px 0;
+    transform: rotate(45deg) translate(-1px, -1px); opacity: 0;
+  }
+  .cell input:checked + .box { background: var(--accent); }
+  .cell input:checked + .box::after { opacity: 1; }
+  .cell input:focus-visible + .box { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  .cell .cap { display: none; font-size: 15px; }
+
+  .footer { display: flex; justify-content: flex-end; margin-top: 20px; }
+
+  /* узкий контейнер: колонки превращаются в строки с подписями */
+  @container (max-width: 720px) {
+    .grid-head { display: none; }
+    .row { grid-template-columns: 1fr; }
+    .cells { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+    .cell { justify-content: flex-start; padding: 8px 0; }
+    .cell .cap { display: inline; }
+    .toolbar, .footer { justify-content: stretch; }
+    .toolbar .btn, .footer .btn { width: 100%; }
+  }
+  @container (min-width: 721px) {
+    .cells { display: contents; }
+  }
+
+  /* режим выгрузки в PDF */
+  .pdf-mode { background: #fff; }
+  .pdf-mode .name-field input { display: none; }
+  .pdf-mode .name-field label { color: var(--muted); font-size: 14px; margin-bottom: 0; }
+  .pdf-mode .name-print { display: block; }
+  .pdf-mode .row { break-inside: avoid; }
+
+  @media print {
+    .toolbar, .footer { display: none; }
+    .row { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+  <h1>Чек-лист «Индикаторы риска увольнения сотрудника»</h1>
+
+  <div class="intro">
+    <p><b>Вспомни, какое поведение сотрудника ты наблюдал в последнее время, и заполни чек-лист.</b></p>
+    <p>Каждый индикатор расшифрован конкретными действиями сотрудника. Если хотя бы одно проявление попадает в категорию «Начал так делать недавно», поставь галочку в этом столбце по всему индикатору.</p>
+  </div>
+
+  <div class="toolbar" data-noprint>
+    <button type="button" class="btn ghost" id="resetBtn">Сбросить ответы</button>
+  </div>
+
+  <div class="name-field">
+    <label for="empName">Имя сотрудника</label>
+    <input type="text" id="empName" placeholder="Введите имя сотрудника" autocomplete="off">
+    <div class="name-print" id="namePrint"></div>
+  </div>
+
+  <div class="grid-head" aria-hidden="true">
+    <span style="text-align:left">Индикаторы</span>
+    <span>Так не делает</span>
+    <span>Всегда так делал</span>
+    <span>Начал так делать недавно</span>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="footer" data-noprint>
+    <button type="button" class="btn" id="pdfBtn">Скачать результат в PDF</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+const DATA = [
+  { title: "Вовлечённость", items: [
+    "Стал меньше участвовать в обсуждениях на встречах.",
+    "Перестал соглашаться на предложения поработать вместе с командой / поучаствовать в командных активностях.",
+    "Изменился эмоциональный фон. Например, если раньше сотрудник был очень открытым и энергичным, а теперь стал сдержаннее (или наоборот), это может быть сигналом внутренних перемен.",
+    "Проявляет меньше активности на неформальных встречах, чем раньше.",
+    "Реже предлагает идеи."
+  ]},
+  { title: "Негативные проявления в общении",
+    lead: "Особенности тона и стиля общения, на которые стоит мягко обратить внимание:", items: [
+    "В речи всё чаще звучат негативные оценки.",
+    "Выражает недовольство аспектами, на которые сложно повлиять в рамках роли (например, политикой компании, уровнем вознаграждения, характеристиками продукта или распределением задач).",
+    "При обсуждении решений делает акцент на рисках и слабых местах. Такая фокусировка на минусах не всегда про сопротивление: иногда это способ подсветить уязвимости, а иногда — проявление скепсиса из-за потери опоры или веры в успех.",
+    "В ответах стала проявляться резкость, даёт краткие, «закрытые» ответы вроде «нормально».",
+    "Изменение эмоционального фона: ровный, почти нейтральный тон без привычных интонаций нередко говорит о внутреннем выгорании или о том, что человек сейчас старается эмоционально отстраниться, чтобы просто справляться с задачами."
+  ]},
+  { title: "Выполнение задач", items: [
+    "Медленнее выполняет задачи.",
+    "Затягивает коммуникации с другими командами.",
+    "Выполняет задачи строго в рамках минимально необходимого."
+  ]},
+  { title: "Проявления интереса к внешнему рынку труда, которого не было ранее", items: [
+    "Сравнивает текущие условия с предложениями на рынке.",
+    "Упоминает уровень оплаты, соцпакет, задачи или технологические стеки в других компаниях.",
+    "Делится наблюдениями о процессе найма в других организациях.",
+    "Косвенно подчёркивает привлекательность альтернатив. Например, в разговорах ссылается на опыт знакомых («друг занимается интересными проектами», «коллега перешёл на гибкий график»), а иногда подаёт это в шутливой форме («друг за такие деньги почти ничего не делает»). Так сотрудник может осторожно транслировать неудовлетворённость текущими условиями, не заявляя об этом напрямую.",
+    "Стал актуализировать профиль на карьерных площадках."
+  ]},
+  { title: "Снижение проактивности",
+    lead: "Признаки, на которые стоит мягко обратить внимание:", items: [
+    "Проявляет меньше вовлечённости в контекст работы.",
+    "Стал реже предлагать идеи и улучшения.",
+    "Перестал участвовать в обсуждениях либо держится нейтрально."
+  ]},
+  { title: "Изменения в рабочем ритме и соблюдении договорённостей", items: [
+    "Нарушаются договорённости о встречах. Сотрудник чаще пропускает, опаздывает или переносит встречи в последний момент.",
+    "Стал часто оформлять короткие отгулы или отпуска на полдня без уважительной причины."
+  ]},
+  { title: "Изменения в личной ситуации, которые могут влиять на рабочую нагрузку и планы сотрудника", items: [
+    "Практически не выделяет время на восстановление.",
+    "Отказался от привычных занятий и хобби.",
+    "Принял значимые финансовые решения с повышенной нагрузкой. Например, оформил ипотеку, платежи по которой ощутимо превышают комфортный уровень дохода.",
+    "Планирует или уже осуществил переезд.",
+    "Столкнулся с трудностями, требующими много сил. Речь может идти, например, о проблемах со здоровьем."
+  ]}
+];
+const COLS = ["Так не делает", "Всегда так делал", "Начал так делать недавно"];
+
+const list = document.getElementById('list');
+const nameInput = document.getElementById('empName');
+
+DATA.forEach((d, i) => {
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML =
+    '<div class="ind"><h2></h2>' + (d.lead ? '<p class="lead"></p>' : '') + '<ul></ul></div>' +
+    '<div class="cells">' + COLS.map((c, j) =>
+      '<label class="cell"><input type="checkbox" name="r' + i + '" value="' + j + '" aria-label="' + c + '">' +
+      '<span class="box"></span><span class="cap">' + c + '</span></label>').join('') + '</div>';
+  row.querySelector('h2').textContent = d.title;
+  if (d.lead) row.querySelector('.lead').textContent = d.lead;
+  const ul = row.querySelector('ul');
+  d.items.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+  row.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
+    if (inp.checked) row.querySelectorAll('input').forEach(o => { if (o !== inp) o.checked = false; });
+    row.classList.toggle('flag', row.querySelector('input[value="2"]').checked);
+  }));
+  list.appendChild(row);
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  list.querySelectorAll('input').forEach(i => i.checked = false);
+  list.querySelectorAll('.row').forEach(r => r.classList.remove('flag'));
+  nameInput.value = '';
+});
+
+document.getElementById('pdfBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('pdfBtn');
+  const name = nameInput.value.trim();
+  if (typeof html2pdf === 'undefined') { window.print(); return; }
+  btn.disabled = true;
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;';
+    const clone = document.getElementById('root').cloneNode(true);
+    clone.removeAttribute('id');
+    clone.classList.add('pdf-mode');
+    clone.querySelectorAll('[data-noprint]').forEach(e => e.remove());
+    clone.querySelector('#namePrint').textContent = name || '—';
+    const date = document.createElement('p');
+    date.style.cssText = 'margin:0 0 12px;color:#5d6075;font-size:14px';
+    date.textContent = 'Дата заполнения: ' + new Date().toLocaleDateString('ru-RU');
+    clone.querySelector('h1').after(date);
+    host.appendChild(clone);
+    document.body.appendChild(host);
+    await html2pdf().set({
+      margin: [10, 10, 10, 10],
+      filename: 'Чек-лист_' + (name ? name.replace(/[\\\/:*?"<>|]+/g, '').replace(/\s+/g, '_') : 'результат') + '.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['.row'] }
+    }).from(clone).save();
+    host.remove();
+  } catch (e) {
+    console.error(e);
+    window.print();
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
