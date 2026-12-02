@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чек-лист «Индикаторы риска увольнения сотрудника»</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -20,7 +21,6 @@
   body { font-family: 'Roboto', Arial, sans-serif; color: var(--text); font-size: 16px; line-height: 1.5; }
 
   .wrap { container-type: inline-size; width: 100%; padding: 16px; }
-  h1 { font-size: 26px; line-height: 1.25; font-weight: 700; margin: 0 0 12px; }
   .intro p { margin: 0 0 8px; color: var(--muted); }
   .intro b { color: var(--text); font-weight: 500; }
 
@@ -51,11 +51,6 @@
   .row { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; align-items: start; transition: background .15s, border-color .15s; }
   .row.flag { background: var(--accent-soft); border-color: var(--accent); }
 
-  .ind h2 { font-size: 17px; line-height: 1.35; font-weight: 700; margin: 0 0 6px; }
-  .ind .lead { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
-  .ind ul { margin: 0; padding: 0; list-style: none; }
-  .ind li { position: relative; padding-left: 18px; margin-bottom: 5px; font-size: 15px; }
-  .ind li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-strong); }
 
   .cell { display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; padding: 6px 0; user-select: none; }
   .cell input { position: absolute; opacity: 0; width: 0; height: 0; }
@@ -71,6 +66,11 @@
   .cell input:checked + .box::after { opacity: 1; }
   .cell input:focus-visible + .box { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
   .cell .cap { display: none; font-size: 15px; }
+
+  .group { margin: 22px 0 10px; padding-left: 12px; border-left: 5px solid var(--accent); break-after: avoid; }
+  .group h2 { font-size: 18px; line-height: 1.35; font-weight: 700; margin: 0; }
+  .group .lead { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .ind p { margin: 0; font-size: 16px; }
 
   .footer { display: flex; justify-content: flex-end; margin-top: 20px; }
 
@@ -105,7 +105,7 @@
 <div class="wrap" id="root">
   <div class="intro">
     <p><b>Вспомни, какое поведение сотрудника ты наблюдал в последнее время, и заполни чек-лист.</b></p>
-    <p>Каждый индикатор расшифрован конкретными действиями сотрудника. Если хотя бы одно проявление попадает в категорию «Начал так делать недавно», поставь галочку в этом столбце по всему индикатору.</p>
+    <p>Отметь каждое проявление: делает ли так сотрудник, делал ли всегда или начал недавно.</p>
   </div>
 
   <div class="toolbar" data-noprint>
@@ -114,12 +114,12 @@
 
   <div class="name-field">
     <label for="empName">Имя сотрудника</label>
-    <input type="text" id="empName" placeholder="Введите имя сотрудника" autocomplete="off">
+    <input type="text" id="empName" placeholder="Введи имя сотрудника" autocomplete="off">
     <div class="name-print" id="namePrint"></div>
   </div>
 
   <div class="grid-head" aria-hidden="true">
-    <span style="text-align:left">Индикаторы</span>
+    <span style="text-align:left">Проявления</span>
     <span>Так не делает</span>
     <span>Всегда так делал</span>
     <span>Начал так делать недавно</span>
@@ -185,23 +185,30 @@ const COLS = ["Так не делает", "Всегда так делал", "Н�
 const list = document.getElementById('list');
 const nameInput = document.getElementById('empName');
 
-DATA.forEach((d, i) => {
-  const row = document.createElement('div');
-  row.className = 'row';
-  row.innerHTML =
-    '<div class="ind"><h2></h2>' + (d.lead ? '<p class="lead"></p>' : '') + '<ul></ul></div>' +
-    '<div class="cells">' + COLS.map((c, j) =>
-      '<label class="cell"><input type="checkbox" name="r' + i + '" value="' + j + '" aria-label="' + c + '">' +
-      '<span class="box"></span><span class="cap">' + c + '</span></label>').join('') + '</div>';
-  row.querySelector('h2').textContent = d.title;
-  if (d.lead) row.querySelector('.lead').textContent = d.lead;
-  const ul = row.querySelector('ul');
-  d.items.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
-  row.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
-    if (inp.checked) row.querySelectorAll('input').forEach(o => { if (o !== inp) o.checked = false; });
-    row.classList.toggle('flag', row.querySelector('input[value="2"]').checked);
-  }));
-  list.appendChild(row);
+let n = 0;
+DATA.forEach(d => {
+  const g = document.createElement('div');
+  g.className = 'group';
+  g.innerHTML = '<h2></h2>' + (d.lead ? '<p class="lead"></p>' : '');
+  g.querySelector('h2').textContent = d.title;
+  if (d.lead) g.querySelector('.lead').textContent = d.lead;
+  list.appendChild(g);
+  d.items.forEach(text => {
+    const i = n++;
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML =
+      '<div class="ind"><p></p></div>' +
+      '<div class="cells">' + COLS.map((c, j) =>
+        '<label class="cell"><input type="checkbox" name="r' + i + '" value="' + j + '" aria-label="' + c + '">' +
+        '<span class="box"></span><span class="cap">' + c + '</span></label>').join('') + '</div>';
+    row.querySelector('p').textContent = text;
+    row.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
+      if (inp.checked) row.querySelectorAll('input').forEach(o => { if (o !== inp) o.checked = false; });
+      row.classList.toggle('flag', row.querySelector('input[value="2"]').checked);
+    }));
+    list.appendChild(row);
+  });
 });
 
 document.getElementById('resetBtn').addEventListener('click', () => {
@@ -227,7 +234,7 @@ document.getElementById('pdfBtn').addEventListener('click', async () => {
     const date = document.createElement('p');
     date.style.cssText = 'margin:0 0 12px;color:#5d6075;font-size:14px';
     date.textContent = 'Дата заполнения: ' + new Date().toLocaleDateString('ru-RU');
-    clone.querySelector('h1').after(date);
+    clone.insertBefore(date, clone.firstChild);
     host.appendChild(clone);
     document.body.appendChild(host);
     await html2pdf().set({
