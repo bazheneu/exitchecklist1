@@ -46,10 +46,11 @@
   .name-print { display: none; font-size: 18px; font-weight: 500; padding: 4px 0 8px; border-bottom: 2px solid var(--accent); }
 
   .grid-head, .row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 150px); gap: 0 12px; }
-  .grid-head { padding: 0 16px 8px; font-weight: 500; font-size: 14px; color: var(--muted); }
+  .grid-head { padding: 0 17px 8px; font-weight: 500; font-size: 14px; color: var(--muted); }
   .grid-head span { text-align: center; align-self: end; }
-  .row { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; align-items: start; transition: background .15s, border-color .15s; }
-  .row.flag { background: var(--accent-soft); border-color: var(--accent); }
+  .row { border-top: 1px solid var(--line); padding: 12px 0; align-items: start; transition: background .15s; }
+  .card > .gh + .row, .card > .lead + .row { margin-top: 8px; }
+  .row.flag { background: var(--accent-soft); margin: 0 -16px; padding: 12px 16px; }
 
 
   .cell { display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; padding: 6px 0; user-select: none; }
@@ -67,9 +68,12 @@
   .cell input:focus-visible + .box { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
   .cell .cap { display: none; font-size: 15px; }
 
-  .group { margin: 22px 0 10px; padding-left: 12px; border-left: 5px solid var(--accent); break-after: avoid; }
-  .group h2 { font-size: 18px; line-height: 1.35; font-weight: 700; margin: 0; }
-  .group .lead { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; break-inside: avoid; }
+  .gh { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  .gh h2 { font-size: 18px; line-height: 1.35; font-weight: 700; margin: 0; }
+  .counter { flex: none; background: var(--accent); color: var(--text); font-size: 14px; font-weight: 500; padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+  .counter b { font-weight: 700; }
+  .card .lead { margin: 0 0 4px; color: var(--muted); font-size: 14px; }
   .ind p { margin: 0; font-size: 16px; }
 
   .footer { display: flex; justify-content: flex-end; margin-top: 20px; }
@@ -93,7 +97,6 @@
   .pdf-mode .name-field input { display: none; }
   .pdf-mode .name-field label { color: var(--muted); font-size: 14px; margin-bottom: 0; }
   .pdf-mode .name-print { display: block; }
-  .pdf-mode .row { break-inside: avoid; }
 
   @media print {
     .toolbar, .footer { display: none; }
@@ -185,14 +188,21 @@ const COLS = ["Так не делает", "Всегда так делал", "Н�
 const list = document.getElementById('list');
 const nameInput = document.getElementById('empName');
 
+const cards = [];
 let n = 0;
+function plural(total) { return 'из ' + total + ' проявлений'; }
+function updateCounter(card) {
+  const rows = card.querySelectorAll('.row');
+  let c = 0;
+  rows.forEach(r => { if (r.querySelector('input[value="2"]').checked) c++; });
+  card.querySelector('.counter').innerHTML = '<b>' + c + '</b> ' + plural(rows.length);
+}
 DATA.forEach(d => {
-  const g = document.createElement('div');
-  g.className = 'group';
-  g.innerHTML = '<h2></h2>' + (d.lead ? '<p class="lead"></p>' : '');
-  g.querySelector('h2').textContent = d.title;
-  if (d.lead) g.querySelector('.lead').textContent = d.lead;
-  list.appendChild(g);
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = '<div class="gh"><h2></h2><span class="counter"></span></div>' + (d.lead ? '<p class="lead"></p>' : '');
+  card.querySelector('h2').textContent = d.title;
+  if (d.lead) card.querySelector('.lead').textContent = d.lead;
   d.items.forEach(text => {
     const i = n++;
     const row = document.createElement('div');
@@ -206,14 +216,19 @@ DATA.forEach(d => {
     row.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
       if (inp.checked) row.querySelectorAll('input').forEach(o => { if (o !== inp) o.checked = false; });
       row.classList.toggle('flag', row.querySelector('input[value="2"]').checked);
+      updateCounter(card);
     }));
-    list.appendChild(row);
+    card.appendChild(row);
   });
+  list.appendChild(card);
+  updateCounter(card);
+  cards.push(card);
 });
 
 document.getElementById('resetBtn').addEventListener('click', () => {
   list.querySelectorAll('input').forEach(i => i.checked = false);
   list.querySelectorAll('.row').forEach(r => r.classList.remove('flag'));
+  cards.forEach(updateCounter);
   nameInput.value = '';
 });
 
@@ -243,7 +258,7 @@ document.getElementById('pdfBtn').addEventListener('click', async () => {
       image: { type: 'jpeg', quality: 0.98 },
       html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], avoid: ['.row'] }
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['.card'] }
     }).from(clone).save();
     host.remove();
   } catch (e) {
